@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026년 8월 대학정보공시 담당자 포털(대학원)</title>
+<style>
+  :root{
+    --navy:#0f1f3d;
+    --navy-2:#16274a;
+    --blue:#2b5fd9;
+    --blue-light:#eaf0fe;
+    --bg:#f3f5f9;
+    --card:#ffffff;
+    --border:#e1e5ee;
+    --text:#1c2333;
+    --muted:#697187;
+    --green:#1a8f4c;
+    --green-bg:#e7f6ee;
+    --amber:#c17d11;
+    --amber-bg:#fdf2e2;
+    --gray:#8a91a3;
+    --gray-bg:#eef0f4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:14px;line-height:1.5;}
+  header{background:var(--navy);color:#fff;padding:22px 28px 20px;}
+  header .top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  header h1{font-size:19px;font-weight:800;}
+  header .sub{font-size:12.5px;color:#c3cbe6;}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px;}
+
+  .school-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:26px;}
+  .school-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:box-shadow .15s,border-color .15s;}
+  .school-card:hover{box-shadow:0 2px 10px rgba(15,31,61,.08);border-color:var(--blue);}
+  .school-card.active{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-light) inset;}
+  .school-card .name{font-weight:800;font-size:14.5px;margin-bottom:6px;}
+  .school-card .name .split-badge{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:var(--green);background:var(--green-bg);border-radius:5px;padding:1px 6px;vertical-align:middle;}
+  .school-card .dept{font-size:12px;color:var(--muted);margin-bottom:4px;}
+  .school-card .people{font-size:12px;color:var(--text);}
+  .school-card .people b{font-weight:700;}
+  .school-card .count{margin-top:8px;font-size:11px;color:var(--gray);}
+
+  .section-title{font-size:15px;font-weight:800;margin:8px 0 12px;display:flex;align-items:center;gap:8px;}
+  .section-title .count-chip{font-size:11.5px;font-weight:700;background:var(--blue-light);color:var(--blue);border-radius:999px;padding:3px 10px;}
+
+  .staff-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .staff-tab{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--text);}
+  .staff-tab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .staff-tab .n{color:var(--muted);font-weight:600;margin-left:4px;}
+  .staff-tab.active .n{color:#c3cbe6;}
+
+  table.items{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+  table.items th{background:#f7f8fb;text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:10px 12px;border-bottom:1px solid var(--border);}
+  table.items td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;}
+  table.items tr:last-child td{border-bottom:none;}
+  table.items tr:hover td{background:#fafbfd;}
+
+  .cat-tag{font-size:10.5px;color:var(--muted);margin-bottom:3px;}
+  .cat-num{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 4px;margin-right:5px;border-radius:5px;background:var(--green-bg);color:var(--green);font-weight:800;font-size:10px;}
+  .content-cell{font-weight:700;font-size:13.5px;}
+
+  .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid transparent;white-space:nowrap;}
+  .badge.inst{background:var(--blue-light);color:var(--blue);}
+  .badge.direct{background:#fdeaea;color:#b3241f;}
+  .badge.open{background:var(--amber-bg);color:var(--amber);}
+
+  .empty-hint{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px;background:var(--card);border:1px dashed var(--border);border-radius:10px;}
+
+  footer{max-width:1180px;margin:10px auto 40px;padding:0 20px;color:var(--gray);font-size:11.5px;}
+
+  .nav-tabs{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  .nav-tab{background:rgba(255,255,255,.08);color:#dfe4f5;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 22px;font-size:15px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+  .nav-tab:hover{background:rgba(255,255,255,.16);}
+  .nav-tab.active{background:#fff;color:var(--navy);border-color:#fff;}
+
+  .dash-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:22px;}
+  .dash-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:12px;}
+  .dash-pct{font-size:30px;font-weight:800;color:var(--green);}
+  .dash-pct-label{font-size:12px;color:var(--muted);}
+  .dash-bar{flex:1;min-width:220px;height:10px;border-radius:999px;background:var(--gray-bg);overflow:hidden;display:flex;}
+  .dash-bar .seg{height:100%;}
+  .dash-bar .seg.g{background:var(--green);}
+  .dash-bar .seg.a{background:var(--amber);}
+  .dash-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+  .dash-legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+  .dot.g{background:var(--green);} .dot.a{background:var(--amber);} .dot.n{background:var(--gray);}
+  .dash-note{margin-top:10px;font-size:11.5px;color:var(--gray);}
+
+  .status-toggle{display:flex;gap:6px;flex-wrap:wrap;}
+  .chk{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:7px;border:1px solid var(--border);cursor:pointer;background:#fff;color:var(--muted);user-select:none;white-space:nowrap;}
+  .chk input{accent-color:var(--blue);width:12px;height:12px;}
+  .chk.on-input{background:var(--amber-bg);border-color:#ecd8ab;color:var(--amber);}
+  .chk.on-confirm{background:var(--green-bg);border-color:#b9e3c9;color:var(--green);}
+
+  .contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+  .contact-row{border:1px solid var(--border);border-radius:9px;padding:11px 14px;background:#fff;}
+  .contact-row .c-name{font-weight:800;font-size:13px;margin-bottom:4px;}
+  .contact-row .c-lines{font-size:12px;color:var(--muted);line-height:1.6;}
+  .storage-notice{font-size:11.5px;color:var(--amber);background:var(--amber-bg);border-radius:8px;padding:8px 12px;margin-bottom:16px;}
+
+  .hero-highlight{background:linear-gradient(135deg,#e7f6ee,#eaf0fe);border:2px solid var(--green);border-radius:12px;padding:20px 22px;margin-bottom:20px;position:relative;}
+  .hero-highlight .hero-tag{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:10px;}
+  .hero-highlight .hero-date{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:6px;}
+  .hero-highlight .hero-desc{font-size:13.5px;color:var(--text);line-height:1.6;}
+  .hero-highlight .hero-items{margin-top:10px;font-size:12.5px;color:var(--muted);}
+
+  .timeline{position:relative;padding-left:26px;}
+  .timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--border);}
+  .t-step{position:relative;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+  .t-step::before{content:'';position:absolute;left:-23px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--gray);border:2px solid var(--card);}
+  .t-step.hot::before{background:var(--green);width:14px;height:14px;left:-24px;top:17px;box-shadow:0 0 0 4px var(--green-bg);}
+  .t-step .t-date{font-size:13.5px;font-weight:800;color:var(--navy);}
+  .t-step.hot .t-date{color:var(--green);}
+  .t-step .t-title{font-size:13px;font-weight:700;margin-top:2px;}
+  .t-step .t-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6;}
+  .t-step .t-tag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;}
+  .t-tag.work{background:var(--green-bg);color:var(--green);}
+  .t-tag.view{background:var(--gray-bg);color:var(--gray);}
+  .t-tag.deadline{background:#fdeaea;color:#b3241f;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <h1>2026년 8월 대학정보공시 담당자 포털(대학원)</h1>
+    <span class="sub">울산대학교 · 일반대학원(1개), 특수대학원(7개) 및 전문대학원(1개) 총 9개 대학원 대상</span>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-tab="items">담당자별 항목</div>
+    <div class="nav-tab" data-tab="board">제출 현황판</div>
+    <div class="nav-tab" data-tab="schedule">공시 일정</div>
+    <div class="nav-tab" data-tab="contacts">문의처</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div id="storageNotice" class="storage-notice" style="display:none;">☁️ 클라우드 저장소가 연결되지 않아, 체크 상태는 이 브라우저에만 저장됩니다 (다른 기기·브라우저와 공유되지 않음).</div>
+
+  <div class="dash-card">
+    <div class="dash-top">
+      <div>
+        <div class="dash-pct" id="overallPct">0%</div>
+        <div class="dash-pct-label">전체 확인완료율</div>
+      </div>
+      <div class="dash-bar"><div class="seg g" id="segConfirm" style="width:0%"></div><div class="seg a" id="segInput" style="width:0%"></div></div>
+      <div class="dash-legend">
+        <span><span class="dot g"></span>확인완료 <b id="cntConfirm">0</b></span>
+        <span><span class="dot a"></span>입력완료 <b id="cntInput">0</b></span>
+        <span><span class="dot n"></span>미처리 <b id="cntNone">0</b></span>
+        <span>전체 <b id="totalItemCount">0</b>건</span>
+      </div>
+    </div>
+    <div class="dash-note">각 항목 표의 오른쪽 "입력완료 / 확인완료" 체크박스로 진행상황을 표시할 수 있어요. 체크 상태는 이 화면(브라우저)에 저장됩니다.</div>
+  </div>
+
+  <div id="itemsView">
+    <div class="section-title">대학원 선택</div>
+    <div class="school-grid" id="schoolGrid"></div>
+
+    <div id="detailArea"></div>
+  </div>
+
+  <div id="boardView" style="display:none;">
+    <div class="section-title">제출 현황판 <span class="count-chip" id="boardCount"></span></div>
+    <table class="items">
+      <thead><tr>
+        <th style="width:18%">담당자</th>
+        <th style="width:22%">담당 대학원</th>
+        <th style="width:8%;text-align:center;">총 항목</th>
+        <th style="width:10%;text-align:center;">확인완료</th>
+        <th style="width:10%;text-align:center;">입력완료</th>
+        <th style="width:10%;text-align:center;">미제출</th>
+        <th style="width:22%">진행률</th>
+      </tr></thead>
+      <tbody id="statusBoardBody"></tbody>
+    </table>
+  </div>
+
+  <div id="scheduleView" style="display:none;">
+    <div class="hero-highlight">
+      <div class="hero-tag">🔥 지금 실제로 일해야 하는 기간</div>
+      <div class="hero-date">7.23(목) 9시 ~ 7.31(금) 17시 — 한국장학재단 연계항목 수정기간</div>
+      <div class="hero-desc">
+        8.4(화)에 열리는 KEDI 항목들은 <b>원자료 그대로 확인만 하는 것</b>이라 수정이 안 돼요(연계오류만 접수).<br>
+        반면 <b>12-다-1. 장학금 수혜 현황(한국장학재단)</b>은 이 7.23~7.31 기간에만 실제로 값을 고칠 수 있어요.
+      </div>
+    </div>
+
+    <div class="section-title">8월 대학정보공시 세부일정</div>
+    <div class="timeline">
+      <div class="t-step hot">
+        <div class="t-date">7.23(목) 9시 <span class="t-tag work">작업 시작</span></div>
+        <div class="t-title">직접입력 오픈 및 간접입력 연계 확인 시작</div>
+        <div class="t-desc">한국장학재단(12-다-1. 장학금 수혜 현황) 연계항목 확인 및 수정 가능 시작</div>
+      </div>
+      <div class="t-step hot">
+        <div class="t-date">7.23(목) ~ 7.31(금) 17시 <span class="t-tag work">수정 가능 기간</span></div>
+        <div class="t-title">연계 항목 수정 기간 ★ 가장 중요</div>
+        <div class="t-desc">한국장학재단 연계항목(12-다-1. 장학금 수혜 현황)을 실제로 고칠 수 있는 유일한 기간이에요. 이 기간이 지나면 값이 그대로 고정돼요.</div>
+      </div>
+      <div class="t-step">
+        <div class="t-date">8.4(화) 9시 <span class="t-tag view">확인만 가능</span></div>
+        <div class="t-title" style="color:#b3241f;">KEDI 고등교육통계 연계항목 오픈</div>
+        <div class="t-desc">나머지 11개 항목(성적평가, 재적학생, 외국학생, 졸업생 등)이 이 시점에 열려요. 단, 원자료 수정은 불가하고 연계오류가 있을 때만 접수돼요.</div>
+      </div>
+      <div class="t-step">
+        <div class="t-date">8.11(화) 17시 <span class="t-tag deadline">최종 마감</span></div>
+        <div class="t-title">최종확인완료</div>
+        <div class="t-desc">8월 대학정보공시 전 항목 최종확인완료 — 이 사이트의 "확인완료" 체크는 이 시점까지 다 되어 있어야 해요.</div>
+      </div>
+      <div class="t-step">
+        <div class="t-date">8.12(수)</div>
+        <div class="t-title">공시센터 내부 검증</div>
+        <div class="t-desc">8월 대학정보공시 항목 내부검증(내용검증, 형식검증)</div>
+      </div>
+      <div class="t-step">
+        <div class="t-date">8.13(목) ~ 8.27(목)</div>
+        <div class="t-title">예비공시 및 공문제출</div>
+      </div>
+      <div class="t-step">
+        <div class="t-date">8.28(금)</div>
+        <div class="t-title">대국민 공시 (예정)</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contactsView" style="display:none;">
+    <div class="section-title">문의처</div>
+    <div class="contact-grid" id="contactGrid"></div>
+  </div>
+
+</div>
+
+<footer>대학정보공시 공시항목 관리 · 담당부서 변경 시 정보 갱신 필요</footer>
+
+<script>
+const SCHOOLS = [{"id": "S01", "name": "일반대학원", "dept": "일반대학원 교학행정실", "lead": "양현철 실장님", "split": true}, {"id": "S02", "name": "정책대학원", "dept": "정책대학원 교학행정실", "staff": "이하늘 선생님", "lead": "최원규 실장님"}, {"id": "S03", "name": "경영대학원", "dept": "경영대학원 교학행정실", "staff": "이시현 선생님", "lead": "최원규 실장님"}, {"id": "S04", "name": "산업대학원", "dept": "산업대학원 교학행정실", "staff": "이은지 선생님", "lead": "구봉재 실장님"}, {"id": "S05", "name": "교육대학원", "dept": "교육대학원 교학행정실", "staff": "조예지 선생님", "lead": "이홍표 실장님"}, {"id": "S06", "name": "차세대이차전지융합대학원", "dept": "차세대이차전지융합대학원 교학행정실", "staff": "김수진 선생님", "lead": "박창현 실장님"}, {"id": "S07", "name": "탄소중립기술융합대학원", "dept": "탄소중립기술융합대학원 교학행정실", "staff": "안보미 선생님", "lead": "박창현 실장님"}, {"id": "S08", "name": "IndustrialAX대학원", "dept": "IndustrialAX대학원 교학행정실", "staff": "강민주 선생님", "lead": "정명희 실장님"}, {"id": "S09", "name": "의과학대학원", "dept": "의과학대학원 교학행정실", "staff": "박효민 선생님", "lead": "조상석 실장님"}];
+const STANDARD_ITEMS = [{"cat": "2. 교육과정 편성 및 운영 등에 관한 사항", "content": "가-1. 성적평가 결과(성적평가 분포)", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "2. 교육과정 편성 및 운영 등에 관한 사항", "content": "가-4. 졸업생의 졸업성적 분포", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "다. 신입생 충원 현황", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "라. 학생 충원 현황(편입학 포함)", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "마. 재적 학생 현황", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "바-1. 외국 학생 현황", "inst": "KEDI", "openDate": "8.4(화)", "staffOverride": "안재홍", "deptOverride": "국제교류팀"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "바-2. 외국 학생 중도탈락 현황", "inst": "KEDI", "openDate": "8.4(화)", "staffOverride": "안재홍", "deptOverride": "국제교류팀"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "사. 중도탈락 학생 현황", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "5. 졸업 후 진학 및 취업 현황 등 학생의 진로에 관한 사항", "content": "가. 졸업생 현황", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "12. 교원의 연구･학생에 대한 교육 및 산학협력 현황", "content": "나-2. 교원 강의 담당 비율", "inst": "KEDI", "openDate": "8.4(화)"}, {"cat": "12. 교원의 연구･학생에 대한 교육 및 산학협력 현황", "content": "다-1. 장학금 수혜 현황", "inst": "한국장학재단", "openDate": "7.23(목)"}, {"cat": "12. 교원의 연구･학생에 대한 교육 및 산학협력 현황", "content": "라-2. 외국대학과 교류 현황", "inst": "KEDI", "openDate": "8.4(화)", "staffOverride": "황다현", "deptOverride": "국제교류팀"}];
+const GENERAL_ITEMS = [{"cat": "2. 교육과정 편성 및 운영 등에 관한 사항", "content": "가-1. 성적평가 결과(성적평가 분포)", "inst": "KEDI", "openDate": "8.4(화)", "staff": "박현정"}, {"cat": "2. 교육과정 편성 및 운영 등에 관한 사항", "content": "가-4. 졸업생의 졸업성적 분포", "inst": "KEDI", "openDate": "8.4(화)", "staff": "박현정"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "다. 신입생 충원 현황", "inst": "KEDI", "openDate": "8.4(화)", "staff": "서혜인"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "라. 학생 충원 현황 (편입학 포함)", "inst": "KEDI", "openDate": "8.4(화)", "staff": "서혜인"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "마. 재적 학생 현황", "inst": "KEDI", "openDate": "8.4(화)", "staff": "박현정"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "바-1. 외국 학생 현황", "inst": "KEDI", "openDate": "8.4(화)", "staff": "안재홍", "dept": "국제교류팀"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "바-2. 외국 학생 중도탈락 현황", "inst": "KEDI", "openDate": "8.4(화)", "staff": "안재홍", "dept": "국제교류팀"}, {"cat": "4. 충원율, 재학생 수 등 학생 현황에 관한 사항", "content": "사. 중도탈락 학생 현황", "inst": "KEDI", "openDate": "8.4(화)", "staff": "박현정"}, {"cat": "5. 졸업 후 진학 및 취업 현황 등 학생의 진로에 관한 사항", "content": "가. 졸업생 현황", "inst": "KEDI", "openDate": "8.4(화)", "staff": "박현정"}, {"cat": "12. 교원의 연구･학생에 대한 교육 및 산학협력 현황", "content": "나-2. 교원 강의 담당 비율", "inst": "KEDI", "openDate": "8.4(화)", "staff": "박현정"}, {"cat": "12. 교원의 연구･학생에 대한 교육 및 산학협력 현황", "content": "다-1. 장학금 수혜 현황", "inst": "한국장학재단", "openDate": "7.23(목)", "staff": "진수연"}, {"cat": "12. 교원의 연구･학생에 대한 교육 및 산학협력 현황", "content": "라-2. 외국대학과 교류 현황", "inst": "KEDI", "openDate": "8.4(화)", "staff": "황다현", "dept": "국제교류팀"}];
+
+const GUIDELINE_ITEMS = {
+  G01:'guidelines/G01.pdf', G02:'guidelines/G02.pdf', G03:'guidelines/G03.pdf', G04:'guidelines/G04.pdf',
+  G05:'guidelines/G05.pdf', G06:'guidelines/G06.pdf', G07:'guidelines/G07.pdf', G08:'guidelines/G08.pdf',
+  G09:'guidelines/G09.pdf', G10:'guidelines/G10.pdf', G11:'guidelines/G11.pdf', G12:'guidelines/G12.pdf',
+};
+STANDARD_ITEMS.forEach((it,i)=>{ it.gid = 'G'+String(i+1).padStart(2,'0'); });
+(function(){
+  const contentToGid = {};
+  STANDARD_ITEMS.forEach(it=>{ contentToGid[it.content] = it.gid; });
+  GENERAL_ITEMS.forEach(it=>{ it.gid = contentToGid[it.content] || null; });
+})();
+
+// assign stable ids
+STANDARD_ITEMS.forEach((it,i)=>{ it._stdId = 'STD'+i; });
+GENERAL_ITEMS.forEach((it,i)=>{ it.id = 'GEN'+i; });
+
+const INST_CONTACTS = {
+  'KEDI':        { open:'8.4(화) 9시',  mod:'원자료 수정 불가 (연계오류만 접수)', final:'8.11(화) 17시', tel:'문의 043-530-9655 · 재연계 02-6919-3887' },
+  '한국장학재단': { open:'7.23(목) 9시', mod:'7.23(목)~7.31(금) 17시',           final:'8.11(화) 17시', tel:'수정요청 053-238-2942 · 재연계 02-6919-3895' },
+  '직접입력':     { open:'7.23(목) 9시', mod:'최종확인완료 전까지 수시 수정 가능', final:'8.11(화) 17시', tel:'02-6919-3881 (지침·일정)' },
+};
+const DIRECT_CONTACTS = [
+  { name:'대학정보공시 총괄담당자', lines:['손민지 (내선 1166)'] },
+  { name:'입력시스템 · 로그인 오류', lines:['02-6919-3892'] },
+];
+
+const STORAGE_KEY = 'grad_disclosure_2026_08_status';
+let STATUS = {};
+const HAS_CLOUD_STORAGE = typeof window.storage !== 'undefined' && window.storage !== null;
+
+async function loadStatus(){
+  if(HAS_CLOUD_STORAGE){
+    try{
+      const res = await window.storage.get(STORAGE_KEY, true);
+      STATUS = res && res.value ? JSON.parse(res.value) : {};
+      return;
+    }catch(e){}
+  }
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    STATUS = raw ? JSON.parse(raw) : {};
+  }catch(e){ STATUS = {}; }
+}
+async function saveStatus(){
+  if(HAS_CLOUD_STORAGE){
+    try{ await window.storage.set(STORAGE_KEY, JSON.stringify(STATUS), true); return; }
+    catch(e){ console.error('클라우드 저장 실패, 로컬로 대체', e); }
+  }
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(STATUS)); }
+  catch(e){ console.error('로컬 저장 실패', e); }
+}
+function getStatus(id){ return STATUS[id] || 'none'; }
+async function setStatus(id, val){ STATUS[id] = val; await saveStatus(); renderDashboard(); }
+
+function allRowInstances(){
+  // Every rendered row across every school, each with a unique id + resolved staff/dept
+  const rows = [];
+  SCHOOLS.forEach(s=>{
+    if(s.split){
+      GENERAL_ITEMS.forEach(it=>{
+        rows.push({ id: s.id+'_'+it.id, item: it, school: s.name, staff: it.staff, dept: it.dept || '대학원' });
+      });
+    } else {
+      STANDARD_ITEMS.forEach(it=>{
+        rows.push({
+          id: s.id+'_'+it._stdId, item: it, school: s.name,
+          staff: it.staffOverride || s.staff, dept: it.deptOverride || '대학원'
+        });
+      });
+    }
+  });
+  return rows;
+}
+
+function renderStatusBoard(){
+  const rows = allRowInstances();
+  const byStaff = {};
+  rows.forEach(r=>{
+    const key = r.staff;
+    if(!byStaff[key]) byStaff[key] = { staff:key, dept:r.dept, schools:new Set(), total:0, confirm:0, input:0, none:0 };
+    const g = byStaff[key];
+    g.schools.add(r.school);
+    g.total++;
+    const st = getStatus(r.id);
+    if(st==='confirm') g.confirm++;
+    else if(st==='input') g.input++;
+    else g.none++;
+  });
+  const groups = Object.values(byStaff).sort((a,b)=> b.total - a.total);
+
+  const tbody = groups.map(g=>{
+    const pct = Math.round(g.confirm / g.total * 100);
+    return `<tr>
+      <td><b>${escapeHtml(g.staff)}</b><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${escapeHtml(g.dept)}</div></td>
+      <td style="font-size:12px;color:var(--muted);">${Array.from(g.schools).map(escapeHtml).join(', ')}</td>
+      <td style="text-align:center;">${g.total}</td>
+      <td style="text-align:center;color:var(--green);font-weight:700;">${g.confirm}</td>
+      <td style="text-align:center;color:var(--amber);font-weight:700;">${g.input}</td>
+      <td style="text-align:center;color:var(--gray);font-weight:700;">${g.none}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;height:8px;border-radius:999px;background:var(--gray-bg);overflow:hidden;">
+            <div style="height:100%;background:var(--green);width:${pct}%;"></div>
+          </div>
+          <span style="font-size:12px;font-weight:800;color:var(--green);min-width:34px;">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('statusBoardBody').innerHTML = tbody;
+  document.getElementById('boardCount').textContent = `담당자 ${groups.length}명 · 총 ${rows.length}건`;
+}
+
+function renderDashboard(){
+  const rows = allRowInstances();
+  document.getElementById('totalItemCount').textContent = rows.length;
+  const notice = document.getElementById('storageNotice');
+  if(notice) notice.style.display = HAS_CLOUD_STORAGE ? 'none' : 'block';
+
+  let nConfirm=0, nInput=0, nNone=0;
+  rows.forEach(r=>{
+    const s = getStatus(r.id);
+    if(s==='confirm') nConfirm++;
+    else if(s==='input') nInput++;
+    else nNone++;
+  });
+  const total = rows.length || 1;
+  document.getElementById('overallPct').textContent = Math.round(nConfirm/total*100)+'%';
+  document.getElementById('segConfirm').style.width = (nConfirm/total*100)+'%';
+  document.getElementById('segInput').style.width = (nInput/total*100)+'%';
+  document.getElementById('cntConfirm').textContent = nConfirm;
+  document.getElementById('cntInput').textContent = nInput;
+  document.getElementById('cntNone').textContent = nNone;
+}
+
+function renderContacts(){
+  const grid = document.getElementById('contactGrid');
+  const instEntries = Object.keys(INST_CONTACTS).map(name=>{
+    const m = INST_CONTACTS[name];
+    return { name, lines:[`오픈 ${m.open}`, `수정 ${m.mod}`, `최종마감 ${m.final}`, m.tel] };
+  });
+  const all = [...DIRECT_CONTACTS, ...instEntries];
+  grid.innerHTML = all.map(c=>`<div class="contact-row"><div class="c-name">${escapeHtml(c.name)}</div><div class="c-lines">${c.lines.map(escapeHtml).join('<br>')}</div></div>`).join('');
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.toggle('active', el.dataset.tab===tab));
+  document.getElementById('itemsView').style.display = tab==='items' ? '' : 'none';
+  document.getElementById('boardView').style.display = tab==='board' ? '' : 'none';
+  document.getElementById('scheduleView').style.display = tab==='schedule' ? '' : 'none';
+  document.getElementById('contactsView').style.display = tab==='contacts' ? '' : 'none';
+  if(tab==='board') renderStatusBoard();
+}
+
+let currentSchool = null;
+let currentStaffFilter = 'ALL';
+
+function catNumHtml(cat){
+  const m = cat.match(/^(\d+)\.\s*(.*)$/);
+  if(!m) return escapeHtml(cat);
+  return `<span class="cat-num">${m[1]}</span>${escapeHtml(m[2])}`;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function instBadge(inst){
+  const isDirect = inst === '직접입력';
+  return `<span class="badge ${isDirect?'direct':'inst'}">${escapeHtml(inst)}</span>`;
+}
+
+function renderSchoolGrid(){
+  const grid = document.getElementById('schoolGrid');
+  grid.innerHTML = SCHOOLS.map(s => {
+    const isSplit = !!s.split;
+    const items = isSplit ? GENERAL_ITEMS : STANDARD_ITEMS;
+
+    // group items by department (defaulting to '대학원' when not overridden)
+    const byDept = {};
+    items.forEach(it=>{
+      const staff = it.staffOverride || it.staff || s.staff;
+      const dept = it.deptOverride || it.dept || '대학원';
+      if(!byDept[dept]) byDept[dept] = new Set();
+      byDept[dept].add(staff);
+    });
+    const peopleHtml = Object.keys(byDept).map(dept =>
+      `<div class="people"><b>${escapeHtml(dept)}:</b> ${Array.from(byDept[dept]).map(escapeHtml).join(', ')}</div>`
+    ).join('');
+    const allStaff = new Set(items.map(it => it.staffOverride || it.staff || s.staff));
+    const countHtml = isSplit
+      ? `${items.length}개 항목 · ${allStaff.size}인 분담`
+      : `${items.length}개 항목${allStaff.size>1 ? ` · ${allStaff.size}인 분담` : ''}`;
+
+    return `<div class="school-card ${currentSchool===s.id?'active':''}" data-id="${s.id}">
+      <div class="name">${escapeHtml(s.name)}${isSplit?'<span class="split-badge">분할</span>':''}</div>
+      <div class="dept">${escapeHtml(s.dept)}</div>
+      ${peopleHtml}
+      <div class="count">${countHtml}</div>
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.school-card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      currentSchool = el.dataset.id;
+      currentStaffFilter = 'ALL';
+      renderSchoolGrid();
+      renderDetail();
+    });
+  });
+}
+
+function renderDetail(){
+  const area = document.getElementById('detailArea');
+  if(!currentSchool){
+    area.innerHTML = `<div class="empty-hint">위에서 대학원을 선택하면 담당 공시항목이 표시됩니다.</div>`;
+    return;
+  }
+  const school = SCHOOLS.find(s=>s.id===currentSchool);
+
+  if(school.split){
+    const staffList = ['ALL', ...Array.from(new Set(GENERAL_ITEMS.map(i=>i.staff)))];
+    const staffCount = name => name==='ALL' ? GENERAL_ITEMS.length : GENERAL_ITEMS.filter(i=>i.staff===name).length;
+    const rows = GENERAL_ITEMS.filter(i => currentStaffFilter==='ALL' || i.staff===currentStaffFilter)
+      .map(i => ({ rowId: school.id+'_'+i.id, item: i, staff: i.staff, dept: i.dept }));
+
+    area.innerHTML = `
+      <div class="section-title">${escapeHtml(school.name)} <span class="count-chip">${GENERAL_ITEMS.length}개 항목 · 4인 분담</span></div>
+      <div class="staff-tabs" id="staffTabs">
+        ${staffList.map(name => `<div class="staff-tab ${currentStaffFilter===name?'active':''}" data-name="${name}">${name==='ALL'?'전체':escapeHtml(name)}<span class="n">${staffCount(name)}</span></div>`).join('')}
+      </div>
+      ${renderTable(rows, true)}
+    `;
+    area.querySelectorAll('.staff-tab').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        currentStaffFilter = el.dataset.name;
+        renderDetail();
+      });
+    });
+  } else {
+    const rows = STANDARD_ITEMS.map(i => ({
+      rowId: school.id+'_'+i._stdId,
+      item: i,
+      staff: i.staffOverride || school.staff,
+      dept: i.deptOverride || school.dept,
+    }));
+    area.innerHTML = `
+      <div class="section-title">${escapeHtml(school.name)} <span class="count-chip">${STANDARD_ITEMS.length}개 항목</span></div>
+      <div class="staff-tabs">
+        <div class="staff-tab active">${escapeHtml(school.dept)} · ${escapeHtml(school.staff)} · ${escapeHtml(school.lead)}</div>
+      </div>
+      ${renderTable(rows, true)}
+    `;
+  }
+  bindStatusToggles();
+}
+
+function renderTable(rows, showStaffCol){
+  return `<table class="items">
+    <thead><tr>
+      <th style="width:${showStaffCol?'32%':'38%'}">공시정보 항목</th>
+      <th style="width:13%">항목관리기관</th>
+      <th style="width:13%">오픈 시기</th>
+      ${showStaffCol ? '<th style="width:9%">담당자</th>' : ''}
+      <th style="width:11%">지침서</th>
+      <th style="width:22%">진행상황</th>
+    </tr></thead>
+    <tbody>
+      ${rows.map(r=>{
+        const it = r.item;
+        const st = getStatus(r.rowId);
+        const gPath = it.gid ? GUIDELINE_ITEMS[it.gid] : null;
+        const guideCell = gPath
+          ? `<a class="badge inst" href="${gPath}" target="_blank" rel="noopener">📄 다운로드</a>`
+          : `<span class="badge" style="background:var(--gray-bg);color:var(--gray);">준비중</span>`;
+        return `<tr data-rowid="${r.rowId}">
+        <td>
+          <div class="cat-tag">${catNumHtml(it.cat)}</div>
+          <div class="content-cell">${escapeHtml(it.content)}</div>
+        </td>
+        <td>${instBadge(it.inst)}</td>
+        <td><span class="badge open">${escapeHtml(it.openDate)}</span></td>
+        ${showStaffCol ? `<td>${escapeHtml(r.staff)}${r.dept?`<div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${escapeHtml(r.dept)}</div>`:''}</td>` : ''}
+        <td>${guideCell}</td>
+        <td>
+          <div class="status-toggle">
+            <label class="chk ${st==='input'||st==='confirm' ? 'on-input':''}">
+              <input type="checkbox" data-role="input" ${st==='input'||st==='confirm'?'checked':''}> 입력완료
+            </label>
+            <label class="chk ${st==='confirm' ? 'on-confirm':''}">
+              <input type="checkbox" data-role="confirm" ${st==='confirm'?'checked':''}> 확인완료
+            </label>
+          </div>
+        </td>
+      </tr>`;}).join('')}
+    </tbody>
+  </table>`;
+}
+
+function bindStatusToggles(){
+  document.querySelectorAll('#detailArea tr[data-rowid]').forEach(tr=>{
+    const rowId = tr.dataset.rowid;
+    const inputCb = tr.querySelector('[data-role=input]');
+    const confirmCb = tr.querySelector('[data-role=confirm]');
+    inputCb.addEventListener('change', async ()=>{
+      let newStatus = 'none';
+      if(inputCb.checked) newStatus = 'input';
+      if(!inputCb.checked && confirmCb.checked) confirmCb.checked = false;
+      if(confirmCb.checked) newStatus = 'confirm';
+      await setStatus(rowId, newStatus);
+      renderDetail();
+    });
+    confirmCb.addEventListener('change', async ()=>{
+      let newStatus = confirmCb.checked ? 'confirm' : (inputCb.checked ? 'input' : 'none');
+      if(confirmCb.checked) inputCb.checked = true;
+      await setStatus(rowId, newStatus);
+      renderDetail();
+    });
+  });
+}
+
+document.querySelectorAll('.nav-tab').forEach(el=>{
+  el.addEventListener('click', ()=> switchTab(el.dataset.tab));
+});
+
+(async function init(){
+  await loadStatus();
+  renderSchoolGrid();
+  renderDetail();
+  renderDashboard();
+  renderContacts();
+})();
+</script>
+</body>
+</html>
